@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的动物相处风格</title>
+<style>
+  :root{
+    --bg:#f5f0e6;          /* 浅米色背景 */
+    --card:#fffdf7;        /* 卡片底色 */
+    --ink:#2c4234;         /* 深绿色文字 */
+    --ink-soft:#5c6f60;    /* 次级深绿灰 */
+    --line:#e7dfcd;        /* 浅米描边 */
+    --accent:#3f6b4f;      /* 深绿主色 */
+    --accent-soft:#e2ecdf; /* 浅绿底 */
+    --shadow:0 8px 24px rgba(60,80,60,.12);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    line-height:1.7;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:24px 18px 60px;}
+
+  /* ===== 视图切换 ===== */
+  .view{display:none;animation:fade .3s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px 24px;
+  }
+
+  /* ===== 首页 ===== */
+  .hero{text-align:center;padding-top:24px;}
+  .hero .emoji{font-size:56px;letter-spacing:6px;}
+  .hero h1{font-size:26px;margin:14px 0 10px;letter-spacing:1px;}
+  .hero p.intro{color:var(--ink-soft);font-size:15px;max-width:440px;margin:0 auto;}
+  .disclaimer{
+    margin:20px auto 0;max-width:440px;
+    background:var(--accent-soft);border-radius:14px;
+    padding:14px 16px;font-size:13px;color:var(--ink-soft);
+  }
+  .meta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0;}
+  .meta-row span{background:#f1ece2;border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink-soft);}
+
+  .btn{
+    display:inline-block;border:none;cursor:pointer;
+    background:var(--accent);color:#fff;font-size:17px;font-weight:600;
+    padding:15px 36px;border-radius:999px;letter-spacing:1px;
+    transition:transform .15s ease,opacity .15s ease;
+  }
+  .btn:hover{opacity:.92;transform:translateY(-1px);}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+  /* ===== 答题页 ===== */
+  .progress-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .progress-top .label{font-size:13px;color:var(--ink-soft);white-space:nowrap;}
+  .bar{flex:1;height:8px;background:#eee5d8;border-radius:999px;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s ease;}
+
+  .q-count{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:8px;}
+  .q-text{font-size:19px;font-weight:600;margin-bottom:22px;}
+
+  .options{display:flex;flex-direction:column;gap:12px;}
+  .option{
+    display:flex;align-items:center;gap:12px;
+    border:1.5px solid var(--line);border-radius:16px;
+    padding:15px 16px;background:#fff;cursor:pointer;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .option:hover{border-color:var(--accent);background:#f7faf5;}
+  .option.selected{border-color:var(--accent);background:var(--accent-soft);}
+  .option .key{
+    flex:none;width:32px;height:32px;border-radius:50%;
+    background:#f1ece2;color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
+  }
+  .option.selected .key{background:var(--accent);color:#fff;}
+  .option .txt{font-size:16px;}
+
+  .nav-row{display:flex;justify-content:space-between;margin-top:26px;gap:12px;}
+  .nav-row .btn{padding:13px 26px;font-size:15px;}
+
+  /* ===== 结果页 ===== */
+  .result-head{text-align:center;margin-bottom:20px;}
+  .result-head .tag{font-size:13px;color:var(--ink-soft);}
+  .result-head h2{font-size:22px;margin-top:6px;}
+
+  .score-board{
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    padding:18px 20px;margin-bottom:20px;
+  }
+  .score-board h3{font-size:15px;margin-bottom:12px;color:var(--ink-soft);}
+  .score-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:14px;}
+  .score-row .left{display:flex;align-items:center;gap:8px;}
+  .score-row .face{font-size:18px;}
+  .score-row .num{font-weight:700;color:var(--accent);}
+
+  .animal-card{
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    padding:22px 20px;margin-bottom:16px;
+  }
+  .animal-card .top{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
+  .animal-card .face{font-size:40px;}
+  .animal-card .name{font-size:19px;font-weight:700;}
+  .animal-card .sub{font-size:13px;color:var(--ink-soft);}
+  .keywords{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;}
+  .keywords span{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;}
+  .animal-card p.desc{font-size:15px;color:var(--ink);margin-bottom:12px;}
+  .animal-card .line{font-size:14px;color:var(--ink-soft);padding-left:12px;border-left:3px solid var(--accent-soft);margin-top:8px;}
+  .animal-card .line b{color:var(--ink);}
+
+  .notice{
+    background:var(--accent-soft);border-radius:14px;padding:14px 16px;
+    font-size:14px;color:var(--ink-soft);margin-bottom:18px;
+  }
+
+  .all-list details{margin-top:20px;}
+  .all-list summary{cursor:pointer;font-size:14px;color:var(--accent);font-weight:600;}
+  .all-list .animal-card{margin-top:14px;}
+
+  .result-actions{text-align:center;margin-top:24px;}
+  .result-actions .btn{margin:6px;}
+
+  .foot-note{text-align:center;font-size:12px;color:#9aa89b;margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 视图：首页 ===== -->
+  <section id="view-home" class="view active">
+    <div class="card hero">
+      <div class="emoji">🦉🦊🦌🐶🐱🦦</div>
+      <h1>你的动物相处风格</h1>
+      <p class="intro">每个人的相处方式，都藏着专属的温柔特质！12 道轻松小测试，无需深思熟虑，凭第一直觉选择，解锁你的专属动物相处风格。这是趣味自我观察测试，无好坏、无优劣，带你读懂自己的待人处事小特质。</p>
+      <div class="meta-row">
+        <span>12 道题</span><span>6 种趣味结果</span><span>无对错答案</span>
+      </div>
+      <div class="disclaimer">原创趣味设定，仅供娱乐与自我观察；并非经过科学验证的心理量表，不提供测评准确率、人群比例、人格诊断或命运预测。</div>
+      <div style="margin-top:26px;">
+        <button class="btn" onclick="startQuiz()">开始测试</button>
+      </div>
+    </div>
+    <p class="foot-note">结果只是本次答题的加总参考，不代表能力或人群排名。</p>
+  </section>
+
+  <!-- ===== 视图：答题 ===== -->
+  <section id="view-quiz" class="view">
+    <div class="card">
+      <div class="progress-top">
+        <span class="label">进度</span>
+        <div class="bar"><i id="bar-fill"></i></div>
+        <span class="label" id="bar-text">1 / 12</span>
+      </div>
+      <div class="q-count">第 <span id="q-index">1</span> 题 / 共 12 题</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="nav-row">
+        <button class="btn ghost" id="btn-prev" onclick="prevQuestion()">上一题</button>
+        <button class="btn" id="btn-next" onclick="nextQuestion()">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section id="view-result" class="view">
+    <div id="result-content"></div>
+    <div class="result-actions">
+      <button class="btn ghost" onclick="restart()">重新测试</button>
+    </div>
+    <p class="foot-note">相同的作答会得到相同的结果；本次结果不参与任何人群统计或排序。</p>
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+ * 主题配置区：题目、结果文案、计分映射都集中在这里，
+ * 后续要改主题 / 改文案 / 改归属，只需修改本段常量，无需改动下方逻辑。
+ * ===================================================================== */
+
+/* 六种结果（顺序与名称固定） */
+const RESULTS = {
+  owl: {
+    name: "猫头鹰·观察",
+    emoji: "🦉",
+    keywords: ["审慎", "理性", "善思辨"],
+    desc: "你是习惯沉淀思考的人，待人处事不急躁冲动，面对问题会先收集、梳理全部信息，理清逻辑与全貌后再行动。你很少盲目跟风，擅长透过细节看清本质，相处中总能保持客观中立的态度，让人觉得踏实靠谱。",
+    advice: "和他人协作时，可以适当提前表达自己的想法，让身边人更快读懂你的思路。",
+    caution: "过度反复斟酌容易放慢节奏，偶尔可以适度放宽考量，尝试顺势而为。"
+  },
+  fox: {
+    name: "狐狸·应变",
+    emoji: "🦊",
+    keywords: ["灵活", "通透", "适应性强"],
+    desc: "你拥有极强的临场适配能力，不固执于固定的计划和模式。遇到突发变化、沟通分歧或突发难题时，你能快速调整状态和方法，顺势化解困境。相处中通透不刻板，能适配不同人和场景，是团队里的灵活调节剂。",
+    advice: "多变的处事方式可以多和他人同步，避免让身边人觉得难以捉摸。",
+    caution: "偶尔坚持既定节奏，不必事事妥协变通，守住自己的原则与底线。"
+  },
+  deer: {
+    name: "小鹿·关照",
+    emoji: "🦌",
+    keywords: ["温柔", "共情", "善体察"],
+    desc: "你天生细腻敏感，擅长捕捉他人的情绪变化和隐性需求。与人相处时，习惯优先顾及他人感受，懂得换位思考、包容体谅，不会强势自我。你的温柔与善意，能让身边人感到被理解、被珍视，是极具温度的相处者。",
+    advice: "关照他人的同时，主动说出自己的想法，不用一味迁就别人。",
+    caution: "不要过度内耗，他人的情绪不必全部承接，学会适当抽身、保护自己。"
+  },
+  dog: {
+    name: "小狗·守约",
+    emoji: "🐶",
+    keywords: ["靠谱", "守信", "有担当"],
+    desc: "你将真诚守约作为相处的核心准则，重视每一份约定与承诺，无论大事小事都会认真对待。处事踏实稳重，有始有终，遇事懂得主动沟通、负责到底。在人际关系中，你是让人百分百安心、值得托付的存在。",
+    advice: "面对不合理的约定，学会坦然拒绝，不用勉强自己遵守。",
+    caution: "不必过度苛责自己，偶尔的变动与失误是常态，不用过分愧疚自责。"
+  },
+  cat: {
+    name: "猫·独处",
+    emoji: "🐱",
+    keywords: ["自在", "独立", "有边界"],
+    desc: "你拥有清晰的个人边界，懂得区分热闹与独处的节奏。你不抗拒社交，但更需要专属的独处时间恢复能量，习惯按照自己的节奏生活处事。相处中独立通透、不依附他人，始终保持自我的纯粹与自在。",
+    advice: "适当主动维系亲密关系，避免独处的习惯，让身边人产生疏离感。",
+    caution: "不必习惯性独自承压，遇到难题可以坦然接受他人的帮助与陪伴。"
+  },
+  otter: {
+    name: "水獭·互动",
+    emoji: "🦦",
+    keywords: ["开朗", "热忱", "爱联结"],
+    desc: "你天生热爱联结与分享，擅长捕捉生活中的美好与快乐，并乐于传递给身边人。喜欢双向的互动与陪伴，享受共同体验、彼此陪伴的氛围。相处中鲜活热忱、感染力强，总能带动氛围、拉近人与人的距离。",
+    advice: "社交互动时多留意他人节奏，尊重喜欢安静、独处的人的习惯。",
+    caution: "不必时刻依赖热闹的氛围，学会享受独处，沉淀自我，稳住心态。"
+  }
+};
+
+/* 12 道题（顺序与归属不改），animal 对应 RESULTS 的键 */
+const QUESTIONS = [
+  { text: "接到不熟悉的任务时，我习惯先弄清要求，再开始行动。", animal: "owl" },
+  { text: "原计划临时行不通时，我愿意换一种方法试试。", animal: "fox" },
+  { text: "朋友聊天时突然安静下来，我会留意对方是否有话想说。", animal: "deer" },
+  { text: "答应别人的小事，我也会记下来，尽量按时完成。", animal: "dog" },
+  { text: "热闹聚会结束后，我通常想留一点时间独自休息。", animal: "cat" },
+  { text: "发现有趣的活动时，我通常想找人一起参加。", animal: "otter" },
+  { text: "遇到意见不一的情况，我喜欢先听完各方理由再表态。", animal: "owl" },
+  { text: "面对不同的人或场合，我会灵活调整沟通方式。", animal: "fox" },
+  { text: "一起安排活动时，我会主动问问大家的感受与需要。", animal: "deer" },
+  { text: "如果约好的事情有变，我会提前告知并商量新的安排。", animal: "dog" },
+  { text: "有一段不被打扰的时间，往往能让我恢复精力。", animal: "cat" },
+  { text: "开心的事情发生后，我很想和别人分享这份快乐。", animal: "otter" }
+];
+
+/* 统一选项：分值固定，无反向题 */
+const OPTIONS = [
+  { key: "A", label: "很不像我", score: 0 },
+  { key: "B", label: "比较不像我", score: 1 },
+  { key: "C", label: "一半一半", score: 2 },
+  { key: "D", label: "比较像我", score: 3 },
+  { key: "E", label: "很像我", score: 4 }
+];
+
+/* 计分映射：每种结果恰好对应 2 题（题序从 0 开始） */
+const SCORE_MAP = {
+  owl:   [0, 6],
+  fox:   [1, 7],
+  deer:  [2, 8],
+  dog:   [3, 9],
+  cat:   [4, 10],
+  otter: [5, 11]
+};
+
+/* 特殊结果提示文字 */
+const NOTICE_TIE = "本次测试没有唯一最高倾向，你同时拥有多种相处特质，呈现出多种风格的特点，是比较多元的相处模式。";
+const NOTICE_ALL_SAME = "暂没有突出的单一倾向，本次 12 道题目暂未区分出你的专属相处偏好。你的相处风格灵活多元、没有固定定式，可自由浏览六种风格的特质参考。";
+
+/* =====================================================================
+ * 以下为页面运行逻辑，一般无需修改。
+ * ===================================================================== */
+
+let answers = new Array(QUESTIONS.length).fill(null);
+let current = 0;
+
+/* 视图切换 */
+function showView(id){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* 开始测试：清空旧答案 */
+function startQuiz(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  renderQuestion();
+  showView("view-quiz");
+}
+
+/* 渲染当前题 */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById("q-index").textContent = current + 1;
+  document.getElementById("q-text").textContent = q.text;
+  document.getElementById("bar-text").textContent = (current + 1) + " / " + QUESTIONS.length;
+  document.getElementById("bar-fill").style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+
+  const box = document.getElementById("q-options");
+  box.innerHTML = "";
+  OPTIONS.forEach(opt => {
+    const div = document.createElement("div");
+    div.className = "option" + (answers[current] === opt.score ? " selected" : "");
+    div.innerHTML = '<div class="key">' + opt.key + '</div><div class="txt">' + opt.label + '</div>';
+    div.onclick = () => {
+      answers[current] = opt.score;
+      renderQuestion();
+    };
+    box.appendChild(div);
+  });
+
+  document.getElementById("btn-prev").disabled = current === 0;
+  document.getElementById("btn-next").textContent = current === QUESTIONS.length - 1 ? "查看结果" : "下一题";
+}
+
+function prevQuestion(){
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function nextQuestion(){
+  if (answers[current] === null) {
+    alert("请先选择一个最符合你的选项，再继续。");
+    return;
+  }
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    computeResult();
+  }
+}
+
+/* 每次根据当前完整答案重新计算（不缓存、不累加） */
+function computeResult(){
+  const scores = {};
+  Object.keys(SCORE_MAP).forEach(animal => {
+    scores[animal] = SCORE_MAP[animal].reduce((sum, idx) => sum + (answers[idx] ?? 0), 0);
+  });
+
+  const max = Math.max(...Object.values(scores));
+  const winners = Object.keys(SCORE_MAP).filter(a => scores[a] === max);
+
+  renderResult(scores, winners);
+  showView("view-result");
+}
+
+/* 单张结果卡片 */
+function animalCard(key, scores){
+  const r = RESULTS[key];
+  const scoreText = scores ? scores[key] : SCORE_MAP[key].reduce((s, i) => s + (answers[i] ?? 0), 0);
+  return (
+    '<div class="animal-card">' +
+      '<div class="top">' +
+        '<div class="face">' + r.emoji + '</div>' +
+        '<div><div class="name">' + r.name + '</div>' +
+        '<div class="sub">本次得分：' + scoreText + ' / 8</div></div>' +
+      '</div>' +
+      '<div class="keywords">' + r.keywords.map(k => '<span>' + k + '</span>').join("") + '</div>' +
+      '<p class="desc">' + r.desc + '</p>' +
+      '<div class="line"><b>相处建议：</b>' + r.advice + '</div>' +
+      '<div class="line"><b>需要留意：</b>' + r.caution + '</div>' +
+    '</div>'
+  );
+}
+
+/* 六种得分总览（0～8 分，不展示匹配率 / 准确率 / 稀有率） */
+function scoreBoard(scores){
+  let rows = Object.keys(SCORE_MAP).map(key => {
+    const r = RESULTS[key];
+    return (
+      '<div class="score-row">' +
+        '<span class="left"><span class="face">' + r.emoji + '</span>' + r.name + '</span>' +
+        '<span class="num">' + scores[key] + ' / 8</span>' +
+      '</div>'
+    );
+  }).join("");
+  return '<div class="score-board"><h3>六种回答得分</h3>' + rows + '</div>';
+}
+
+function renderResult(scores, winners){
+  const box = document.getElementById("result-content");
+  let html = "";
+
+  if (winners.length === 1) {
+    /* 唯一最高项 */
+    html += '<div class="result-head"><div class="tag">你的动物相处风格</div></div>';
+    html += scoreBoard(scores);
+    html += animalCard(winners[0], scores);
+  } else if (winners.length === Object.keys(SCORE_MAP).length) {
+    /* 六项全同分 */
+    html += '<div class="result-head"><div class="tag">测试结果</div><h2>暂没有突出的单一倾向</h2></div>';
+    html += scoreBoard(scores);
+    html += '<div class="notice">' + NOTICE_ALL_SAME + '</div>';
+  } else {
+    /* 2～5 项并列最高 */
+    html += '<div class="result-head"><div class="tag">测试结果</div><h2>多项风格并列</h2></div>';
+    html += scoreBoard(scores);
+    html += '<div class="notice">' + NOTICE_TIE + '</div>';
+    winners.forEach(key => { html += animalCard(key, scores); });
+  }
+
+  /* 浏览全部六种风格 */
+  html += '<div class="all-list"><details><summary>浏览全部六种相处风格</summary>';
+  Object.keys(SCORE_MAP).forEach(key => { html += animalCard(key, scores); });
+  html += '</details></div>';
+
+  box.innerHTML = html;
+}
+
+/* 重新测试：清空旧答案与旧得分，回到第一题首页 */
+function restart(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  showView("view-home");
+}
+</script>
+</body>
+</html>
